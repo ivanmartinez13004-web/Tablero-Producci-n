@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TITAN — Producción de Máquinas golpes y Desperdicio</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #091021;
+      --card-bg: #111B33;
+      --card-border: #1E2E52;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --cyan: #06B6D4;
+      --blue: #3B82F6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 10% 5%, rgba(6, 182, 212, 0.10), transparent 32%),
+        radial-gradient(circle at 90% 95%, rgba(59, 130, 246, 0.10), transparent 32%);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .exec-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .exec-card:hover { border-color: rgba(59, 130, 246, 0.45); }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(21, 34, 66, 0.92), rgba(11, 20, 42, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      backdrop-filter: blur(10px);
+    }
+
+    .glow-green {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+
+    .glow-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.12);
+    }
+
+    .glow-red {
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.12);
+    }
+
+    .glow-blue {
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 26px rgba(59, 130, 246, 0.18);
+    }
+
+    .pulse-dot { animation: pulseLive 1.8s infinite; }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.25); }
+    }
+
+    .progress-fill { transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .col-diciembre {
+      background-color: rgba(16, 185, 129, 0.12);
+      border-left: 1px solid rgba(16, 185, 129, 0.35);
+      border-right: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #091021; }
+    ::-webkit-scrollbar-thumb { background: #1E2E52; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4">
+
+  <!-- HEADER -->
+  <header class="exec-card rounded-2xl p-4 lg:px-6 lg:py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+    <div class="flex items-center gap-3.5 sm:gap-4">
+      <!-- TITAN Brand Logo with clean fallback badge -->
+      <div class="shrink-0 flex items-center">
+        <img
+          src="image_bd48c8.png"
+          alt="TITAN Logo"
+          class="h-11 sm:h-12 lg:h-[52px] w-auto object-contain rounded-lg shadow-lg shadow-red-950/40"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+        />
+        <div class="hidden items-center justify-center px-4 h-11 sm:h-12 lg:h-[52px] rounded-xl bg-gradient-to-b from-[#d91e36] to-[#b51226] border border-red-400/30 shadow-lg shadow-red-950/40 select-none">
+          <span class="text-white font-black text-xl sm:text-2xl tracking-wider leading-none drop-shadow">
+            TIT<span class="relative inline-block">A<span class="absolute -top-2 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-lime-400 rounded-tl-full rounded-br-full rotate-12"></span></span>N
+          </span>
+        </div>
+      </div>
+
+      <div class="h-10 w-px bg-[#1E2E52] hidden sm:block"></div>
+
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-black tracking-tight text-white">
+            PRODUCCIÓN DE MÁQUINAS GOLPES — <span class="text-cyan-400">CUMPLIMIENTO (%)</span>
+          </h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            EN VIVO
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 mt-1 text-xs sm:text-sm text-slate-300 font-medium">
+          <span id="liveDate" class="text-blue-300 font-semibold capitalize">--</span>
+          <span class="text-slate-600">•</span>
+          <span id="liveClock" class="font-mono text-cyan-300 font-bold tracking-wider">--:--:--</span>
+          <span class="text-slate-500 text-xs">(Chihuahua, MX)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap bg-[#091021] p-1 rounded-xl border border-[#1E2E52]">
+        <button data-tab="comparativo" class="tab-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow">
+          Diciembre & Comparativo
+        </button>
+        <button data-tab="semanas" class="tab-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">
+          Semanas Diciembre
+        </button>
+        <button data-tab="resumen" class="tab-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">
+          Resumen Completo
+        </button>
+        <button data-tab="desperdicio" class="tab-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">
+          Desperdicio
+        </button>
+      </div>
+
+      <button id="autoRotateBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[#1E2E52] bg-[#0B152B] text-slate-200 hover:bg-slate-800 flex items-center gap-1.5 transition-all" title="Rotar pestañas automáticamente cada 15 segundos">
+        <span id="rotateDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+        <span>Auto-Rotar (15s)</span>
+      </button>
+
+      <button id="editDataBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+        </svg>
+        <span>Editar Datos</span>
+      </button>
+
+      <button id="fullscreenBtn" class="p-2 rounded-xl bg-[#0B152B] hover:bg-slate-800 text-slate-200 border border-[#1E2E52] transition-all" title="Pantalla completa">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- TOP KPI CARDS (Hidden on Desperdicio tab) -->
+  <section id="topKpisSection" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div id="kpiAvgCard" class="exec-card rounded-2xl p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Promedio Planta Diciembre</span>
+        <span id="kpiAvgBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold border">--</span>
+      </div>
+      <div id="kpiAvgValue" class="text-4xl lg:text-5xl font-black mt-2 tracking-tight">--%</div>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-3">
+        <div id="kpiAvgBar" class="progress-fill h-full rounded-full bg-amber-500" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="exec-card rounded-2xl p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Máquinas en Meta</span>
+        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/40">≥ 100%</span>
+      </div>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span id="kpiInMetaCount" class="text-4xl lg:text-5xl font-black text-white tracking-tight">--</span>
+        <span class="text-xl font-bold text-slate-400">/ 6 máquinas</span>
+      </div>
+      <div id="kpiInMetaNames" class="text-xs sm:text-sm text-emerald-400 font-semibold mt-2 truncate">--</div>
+    </div>
+
+    <div class="exec-card rounded-2xl p-5 flex flex-col justify-between glow-green">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Mejor Máquina del Mes</span>
+        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">LÍDER</span>
+      </div>
+      <div class="flex items-baseline gap-3 mt-2">
+        <span id="kpiBestName" class="text-4xl lg:text-5xl font-black text-emerald-400 tracking-tight">--</span>
+        <span id="kpiBestValue" class="text-2xl font-extrabold text-white">--%</span>
+      </div>
+      <div id="kpiBestSub" class="text-xs sm:text-sm text-slate-300 font-medium mt-2">--</div>
+    </div>
+
+    <div id="kpiVarCard" class="exec-card rounded-2xl p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Variación vs Noviembre</span>
+        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">PUNTOS PP</span>
+      </div>
+      <div id="kpiVarValue" class="text-4xl lg:text-5xl font-black mt-2 tracking-tight">-- pp</div>
+      <div id="kpiVarSub" class="text-xs sm:text-sm text-slate-400 font-medium mt-2">--</div>
+    </div>
+  </section>
+
+  <!-- VIEW 1: DICIEMBRE & COMPARATIVO -->
+  <main id="view-comparativo" class="tab-view flex flex-col gap-4 flex-1">
+    <section id="machineCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+    <section class="exec-card rounded-2xl p-4 lg:p-5 flex flex-col min-h-[340px] flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base lg:text-lg font-extrabold text-white tracking-wide">
+          Comparativo Mensual por Máquina (Octubre vs Noviembre vs Diciembre)
+        </h2>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded-sm bg-slate-500"></span>Octubre</span>
+          <span class="inline-flex items-center gap-1.5 text-blue-300"><span class="w-3 h-3 rounded-sm bg-blue-500"></span>Noviembre</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-300"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Diciembre</span>
+          <span class="inline-flex items-center gap-1.5 text-cyan-300"><span class="w-4 h-0.5 bg-cyan-400"></span>Meta 100%</span>
+        </div>
+      </div>
+      <div class="relative flex-1 w-full min-h-[260px]">
+        <canvas id="monthlyComparisonChart"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: SEMANAS DICIEMBRE -->
+  <main id="view-semanas" class="tab-view hidden flex flex-col gap-4 flex-1">
+    <section class="exec-card rounded-2xl p-4 lg:p-5 flex flex-col min-h-[380px] flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-base lg:text-lg font-extrabold text-white tracking-wide">
+            Evolución Semanas Diciembre (Sem 1 – Sem 5)
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Comportamiento semanal de cumplimiento por máquina con línea de meta al 100%.</p>
+        </div>
+        <div class="flex bg-[#091021] p-1 rounded-lg border border-[#1E2E52]">
+          <button id="weeklyTypeLine" class="px-3 py-1 rounded text-xs font-bold bg-blue-600 text-white">Líneas</button>
+          <button id="weeklyTypeBar" class="px-3 py-1 rounded text-xs font-bold text-slate-300 hover:text-white">Barras</button>
+        </div>
+      </div>
+      <div class="relative flex-1 w-full min-h-[300px]">
+        <canvas id="weeklyChart"></canvas>
+      </div>
+    </section>
+
+    <section id="weeklySummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></section>
+  </main>
+
+  <!-- VIEW 3: RESUMEN COMPLETO -->
+  <main id="view-resumen" class="tab-view hidden flex flex-col gap-4 flex-1">
+    <section class="exec-card rounded-2xl p-4 lg:p-6 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg lg:text-xl font-black text-white tracking-wide">
+            Tabla de Cumplimiento — Producción de Máquinas golpes
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Vista replicada del formato Excel con semáforo de color (≥100% Verde, 80%–99.99% Ámbar, <80% Rojo).</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">≥ 100% En Meta</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/40">80% – 99.9%</span>
+          <span class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 border border-red-500/40">< 80% Bajo Meta</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#1E2E52]">
+        <table class="w-full text-center border-collapse min-w-[760px]">
+          <thead>
+            <tr>
+              <th colspan="4" class="bg-[#091021] py-2 border-b border-[#1E2E52]"></th>
+              <th colspan="5" class="bg-amber-500/20 text-amber-300 text-xs sm:text-sm font-black uppercase tracking-widest py-2 border-b border-l border-amber-500/30">
+                Semanas Diciembre
+              </th>
+            </tr>
+            <tr class="bg-blue-600/20 text-blue-200 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b border-[#1E2E52]">
+              <th class="py-3 px-4 text-left border-r border-[#1E2E52]">Máquina</th>
+              <th class="py-3 px-3 border-r border-[#1E2E52]">Octubre</th>
+              <th class="py-3 px-3 border-r border-[#1E2E52]">Noviembre</th>
+              <th class="py-3 px-3 bg-emerald-500/20 text-emerald-300 border-r border-emerald-500/30">Diciembre</th>
+              <th class="py-3 px-3 border-r border-[#1E2E52]">1</th>
+              <th class="py-3 px-3 border-r border-[#1E2E52]">2</th>
+              <th class="py-3 px-3 border-r border-[#1E2E52]">3</th>
+              <th class="py-3 px-3 border-r border-[#1E2E52]">4</th>
+              <th class="py-3 px-3">5</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody" class="divide-y divide-[#1E2E52] text-sm lg:text-base font-bold"></tbody>
+          <tfoot id="summaryTableFoot" class="bg-[#091021] border-t-2 border-blue-500/40 text-sm lg:text-base font-black"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 4: DESPERDICIO (BHS & CONVERSIÓN — TV SHOWCASE) -->
+  <main id="view-desperdicio" class="tab-view hidden flex flex-col gap-5 flex-1">
+    <!-- Banner Header -->
+    <section class="glass-card rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-400">Control de Tonelaje • Planta TITAN</span>
+        <h2 class="text-xl lg:text-2xl font-black text-white tracking-tight mt-0.5">
+          Desperdicio Mensual y Semanal — BHS y CONVERSIÓN
+        </h2>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+          ▼ Menor tendencia vs Nov = Mejora
+        </span>
+      </div>
+    </section>
+
+    <!-- Main Showcase Cards (Side by Side) -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <!-- BHS Showcase Card -->
+      <div class="glass-card glow-blue rounded-3xl p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 rounded-xl text-sm font-black tracking-widest uppercase bg-blue-500/20 text-blue-300 border border-blue-400/40">
+              BHS
+            </span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Toneladas (t)</span>
+          </div>
+          <span id="despBhsDiffBadge" class="text-xs font-black px-3 py-1 rounded-full border">--</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-[#091021]/85 rounded-2xl p-4 border border-[#1E2E52]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Noviembre</div>
+            <div id="despBhsNov" class="text-3xl lg:text-4xl font-black text-white mt-1 font-mono">112</div>
+            <div class="text-xs text-slate-500 font-semibold mt-0.5">toneladas</div>
+          </div>
+          <div class="bg-[#091021]/85 rounded-2xl p-4 border border-blue-400/40">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-300">Tendencia Dic</div>
+            <div id="despBhsTend" class="text-3xl lg:text-4xl font-black text-blue-400 mt-1 font-mono">106.46</div>
+            <div class="text-xs text-slate-500 font-semibold mt-0.5">proyección</div>
+          </div>
+          <div class="bg-[#091021]/85 rounded-2xl p-4 border border-cyan-400/40">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Acumulado Dic</div>
+            <div id="despBhsAcum" class="text-3xl lg:text-4xl font-black text-cyan-300 mt-1 font-mono">92.57</div>
+            <div class="text-xs text-slate-500 font-semibold mt-0.5">a la fecha</div>
+          </div>
+        </div>
+
+        <!-- Progress bar vs Noviembre -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-300">Avance Acumulado vs Noviembre</span>
+            <span id="despBhsBarPct" class="text-cyan-300 font-mono">--%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-[#1E2E52]">
+            <div id="despBhsBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Pills S1-S5 -->
+        <div id="despBhsPills" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- CONVERSIÓN Showcase Card -->
+      <div class="glass-card glow-green rounded-3xl p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 rounded-xl text-sm font-black tracking-widest uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              CONVERSIÓN
+            </span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Toneladas (t)</span>
+          </div>
+          <span id="despConvDiffBadge" class="text-xs font-black px-3 py-1 rounded-full border">--</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-[#091021]/85 rounded-2xl p-4 border border-[#1E2E52]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Noviembre</div>
+            <div id="despConvNov" class="text-3xl lg:text-4xl font-black text-white mt-1 font-mono">57</div>
+            <div class="text-xs text-slate-500 font-semibold mt-0.5">toneladas</div>
+          </div>
+          <div class="bg-[#091021]/85 rounded-2xl p-4 border border-amber-400/40">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Tendencia Dic</div>
+            <div id="despConvTend" class="text-3xl lg:text-4xl font-black text-amber-400 mt-1 font-mono">65.00</div>
+            <div class="text-xs text-slate-500 font-semibold mt-0.5">proyección</div>
+          </div>
+          <div class="bg-[#091021]/85 rounded-2xl p-4 border border-emerald-400/40">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Acumulado Dic</div>
+            <div id="despConvAcum" class="text-3xl lg:text-4xl font-black text-emerald-300 mt-1 font-mono">56.52</div>
+            <div class="text-xs text-slate-500 font-semibold mt-0.5">a la fecha</div>
+          </div>
+        </div>
+
+        <!-- Progress bar vs Noviembre -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-300">Avance Acumulado vs Noviembre</span>
+            <span id="despConvBarPct" class="text-emerald-300 font-mono">--%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-[#1E2E52]">
+            <div id="despConvBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Pills S1-S5 -->
+        <div id="despConvPills" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Exact Tables -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="exec-card rounded-2xl overflow-hidden border border-blue-500/30">
+        <div class="bg-blue-500/20 text-blue-200 font-black text-center py-3 text-sm tracking-widest uppercase border-b border-blue-500/30">
+          BHS
+        </div>
+        <table class="w-full text-sm lg:text-base border-collapse">
+          <tbody id="despBhsTableBody" class="divide-y divide-[#1E2E52]"></tbody>
+        </table>
+      </div>
+
+      <div class="exec-card rounded-2xl overflow-hidden border border-emerald-500/30">
+        <div class="bg-emerald-500/20 text-emerald-200 font-black text-center py-3 text-sm tracking-widest uppercase border-b border-emerald-500/30">
+          CONVERSIÓN
+        </div>
+        <table class="w-full text-sm lg:text-base border-collapse">
+          <tbody id="despConvTableBody" class="divide-y divide-[#1E2E52]"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="exec-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 mt-auto">
+    <div class="flex items-center gap-3">
+      <img
+        src="image_bd48c8.png"
+        alt="TITAN Logo"
+        class="h-6 sm:h-7 w-auto object-contain rounded opacity-90"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+      />
+      <div class="hidden items-center justify-center px-2.5 h-6 sm:h-7 rounded-md bg-gradient-to-b from-[#d91e36] to-[#b51226] border border-red-400/20 select-none">
+        <span class="text-white font-black text-xs tracking-wider leading-none">
+          TIT<span class="relative inline-block">A<span class="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-lime-400 rounded-tl-full rounded-br-full rotate-12"></span></span>N
+        </span>
+      </div>
+      <span class="text-xs font-semibold text-slate-400">
+        Planta de Producción — Tablero de Cumplimiento y Desperdicio
+      </span>
+    </div>
+    <span class="text-[11px] font-medium text-slate-500">
+      Actualización local automática • Meta de cumplimiento: <strong class="text-cyan-400">100.00%</strong>
+    </span>
+  </footer>
+
+  <!-- EDIT DATA MODAL -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="exec-card rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col border border-cyan-500/40 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-[#1E2E52]">
+        <div>
+          <h2 class="text-xl font-black text-white">Editar Datos (Máquinas y Desperdicio)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Actualiza cualquier porcentaje o tonelaje (incluyendo Semana 5). Los cambios se guardan automáticamente en este navegador.</p>
+        </div>
+        <button id="closeModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-auto flex-1 flex flex-col gap-6">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">Producción de Máquinas golpes (%)</h3>
+          <table class="w-full text-center border-collapse min-w-[780px]">
+            <thead>
+              <tr class="text-xs uppercase text-slate-400 border-b border-[#1E2E52]">
+                <th class="py-2 pr-3 text-left">Máquina</th>
+                <th class="py-2 px-1.5">Octubre</th>
+                <th class="py-2 px-1.5">Noviembre</th>
+                <th class="py-2 px-1.5 text-emerald-400">Diciembre</th>
+                <th class="py-2 px-1.5">Sem 1</th>
+                <th class="py-2 px-1.5">Sem 2</th>
+                <th class="py-2 px-1.5">Sem 3</th>
+                <th class="py-2 px-1.5">Sem 4</th>
+                <th class="py-2 px-1.5 text-amber-300">Sem 5</th>
+              </tr>
+            </thead>
+            <tbody id="editTableBody" class="divide-y divide-[#1E2E52]"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-2">Desperdicio — BHS y CONVERSIÓN (ton)</h3>
+          <table class="w-full text-center border-collapse min-w-[780px]">
+            <thead>
+              <tr class="text-xs uppercase text-slate-400 border-b border-[#1E2E52]">
+                <th class="py-2 pr-3 text-left">Área</th>
+                <th class="py-2 px-1.5">Noviembre</th>
+                <th class="py-2 px-1.5 text-blue-300">Tendencia Dic</th>
+                <th class="py-2 px-1.5 text-emerald-300">Acumulado Dic</th>
+                <th class="py-2 px-1.5">Sem 1</th>
+                <th class="py-2 px-1.5">Sem 2</th>
+                <th class="py-2 px-1.5">Sem 3</th>
+                <th class="py-2 px-1.5">Sem 4</th>
+                <th class="py-2 px-1.5 text-amber-300">Sem 5</th>
+              </tr>
+            </thead>
+            <tbody id="editWasteTableBody" class="divide-y divide-[#1E2E52]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-[#1E2E52] bg-[#091021]/80 rounded-b-2xl">
+        <button id="resetDataBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-red-300 bg-red-500/15 border border-red-500/30 hover:bg-red-500/25">
+          Restaurar datos originales
+        </button>
+        <div class="flex gap-2.5">
+          <button id="cancelModalBtn" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-300 bg-slate-800 hover:bg-slate-700">
+            Cancelar
+          </button>
+          <button id="saveModalBtn" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-500 shadow-lg shadow-cyan-900/30">
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="statusToast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl exec-card border border-cyan-400/50 text-sm font-semibold text-white shadow-2xl"></div>
+
+  <script>
+    const STORAGE_KEY_MACHINES = "produccion_maquinas_golpes_v1";
+    const STORAGE_KEY_WASTE    = "desperdicio_bhs_conv_v1";
+
+    const DEFAULT_DATA = [
+      { name: "SRPACK", oct: 95.96, nov: 72.99, dic: 91.16, sem1: 92.59, sem2: 80.31, sem3: 113.85, sem4: 77.88, sem5: null },
+      { name: "WARD",   oct: 90.74, nov: 85.11, dic: 108.65, sem1: 85.29, sem2: 125.91, sem3: 128.98, sem4: 94.45, sem5: null },
+      { name: "DRO",    oct: 79.07, nov: 67.50, dic: 87.75, sem1: 54.28, sem2: 85.53, sem3: 89.74, sem4: 121.45, sem5: null },
+      { name: "1228",   oct: 79.34, nov: 73.04, dic: 80.32, sem1: 77.05, sem2: 83.37, sem3: 82.90, sem4: 77.94, sem5: null },
+      { name: "MARTIN", oct: 50.55, nov: 77.15, dic: 91.47, sem1: 85.52, sem2: 100.90, sem3: 108.09, sem4: 71.36, sem5: null },
+      { name: "924",    oct: 90.87, nov: 105.15, dic: 115.49, sem1: 128.56, sem2: 91.05, sem3: 138.99, sem4: 103.37, sem5: null }
+    ];
+
+    const DEFAULT_WASTE = [
+      { area: "BHS",        nov: 112, tend: 106.46, acum: 92.57, sem1: 21.419, sem2: 26.587, sem3: 28.432, sem4: 16.136, sem5: null },
+      { area: "CONVERSIÓN", nov: 57,  tend: 65.00,  acum: 56.52, sem1: 12.472, sem2: 16.572, sem3: 18.741, sem4: 8.736,  sem5: null }
+    ];
+
+    const MACHINE_COLORS = ["#06B6D4", "#10B981", "#F59E0B", "#A855F7", "#3B82F6", "#EC4899"];
+
+    let machinesData = loadJSON(STORAGE_KEY_MACHINES, DEFAULT_DATA);
+    let wasteData    = loadJSON(STORAGE_KEY_WASTE, DEFAULT_WASTE);
+    let currentTab = "comparativo";
+    let weeklyChartType = "line";
+    let autoRotateTimer = null;
+    let monthlyChartInstance = null;
+    let weeklyChartInstance  = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === fallback.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MACHINES, JSON.stringify(machinesData));
+        localStorage.setItem(STORAGE_KEY_WASTE, JSON.stringify(wasteData));
+      } catch (e) {}
+    }
+
+    const fmtPct = (v) => (v === null || v === undefined || isNaN(v)) ? "—" : `${Number(v).toFixed(2)}%`;
+    const fmtTon = (v, dec = 3) => (v === null || v === undefined || isNaN(v)) ? "—" : Number(v).toFixed(dec);
+
+    function getStatus(val) {
+      if (val === null || val === undefined || isNaN(val)) {
+        return { text: "text-slate-500", bg: "bg-slate-800/40", border: "border-slate-700/50", bar: "bg-slate-600", glow: "", label: "SIN DATO" };
+      }
+      if (val >= 100) {
+        return { text: "text-emerald-400", bg: "bg-emerald-500/15", border: "border-emerald-500/40", bar: "bg-emerald-500", glow: "glow-green", label: "EN META" };
+      }
+      if (val >= 80) {
+        return { text: "text-amber-400", bg: "bg-amber-500/15", border: "border-amber-500/40", bar: "bg-amber-500", glow: "glow-amber", label: "EN PROCESO" };
+      }
+      return { text: "text-red-400", bg: "bg-red-500/15", border: "border-red-500/40", bar: "bg-red-500", glow: "glow-red", label: "BAJO META" };
+    }
+
+    function averageField(field) {
+      const vals = machinesData.map(m => m[field]).filter(v => v !== null && v !== undefined && !isNaN(v));
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveDate").textContent = now.toLocaleDateString("es-MX", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString("es-MX", { hour12: false });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const metaLinePlugin = {
+      id: "metaLine100",
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+        if (!y) return;
+        const yPos = y.getPixelForValue(100);
+        if (yPos < top || yPos > bottom) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = "#06B6D4";
+        ctx.lineWidth = 2;
+        ctx.moveTo(left, yPos);
+        ctx.lineTo(right, yPos);
+        ctx.stroke();
+        ctx.fillStyle = "#06B6D4";
+        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("META 100%", right - 6, yPos - 6);
+        ctx.restore();
+      }
+    };
+
+    function renderKPIs() {
+      const avgDic = averageField("dic") || 0;
+      const avgNov = averageField("nov") || 0;
+      const diff = avgDic - avgNov;
+      const avgSt = getStatus(avgDic);
+
+      document.getElementById("kpiAvgValue").textContent = fmtPct(avgDic);
+      document.getElementById("kpiAvgValue").className = `text-4xl lg:text-5xl font-black mt-2 tracking-tight ${avgSt.text}`;
+      document.getElementById("kpiAvgBadge").textContent = avgSt.label;
+      document.getElementById("kpiAvgBadge").className = `px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${avgSt.bg} ${avgSt.text} ${avgSt.border}`;
+      document.getElementById("kpiAvgBar").className = `progress-fill h-full rounded-full ${avgSt.bar}`;
+      document.getElementById("kpiAvgBar").style.width = `${Math.min(100, Math.max(0, avgDic))}%`;
+      document.getElementById("kpiAvgCard").className = `exec-card rounded-2xl p-5 flex flex-col justify-between ${avgSt.glow}`;
+
+      const inMeta = machinesData.filter(m => m.dic >= 100);
+      document.getElementById("kpiInMetaCount").textContent = inMeta.length;
+      document.getElementById("kpiInMetaNames").textContent = inMeta.length
+        ? `Cumplen: ${inMeta.map(m => m.name).join(", ")}`
+        : "Ninguna máquina ≥ 100% aún";
+
+      const best = [...machinesData].sort((a, b) => (b.dic || 0) - (a.dic || 0))[0];
+      document.getElementById("kpiBestName").textContent = best.name;
+      document.getElementById("kpiBestValue").textContent = fmtPct(best.dic);
+      const bestDiff = best.dic - best.nov;
+      document.getElementById("kpiBestSub").textContent = `vs Nov (${fmtPct(best.nov)}): ${bestDiff >= 0 ? "+" : ""}${bestDiff.toFixed(2)} pp`;
+
+      const varPos = diff >= 0;
+      document.getElementById("kpiVarValue").textContent = `${varPos ? "+" : ""}${diff.toFixed(2)} pp`;
+      document.getElementById("kpiVarValue").className = `text-4xl lg:text-5xl font-black mt-2 tracking-tight ${varPos ? "text-emerald-400" : "text-red-400"}`;
+      document.getElementById("kpiVarSub").textContent = `Noviembre promedio: ${fmtPct(avgNov)}`;
+      document.getElementById("kpiVarCard").className = `exec-card rounded-2xl p-5 flex flex-col justify-between ${varPos ? "glow-green" : "glow-red"}`;
+    }
+
+    function renderMachineCards() {
+      const grid = document.getElementById("machineCardsGrid");
+      grid.innerHTML = "";
+      machinesData.forEach(m => {
+        const st = getStatus(m.dic);
+        const diffNov = m.dic - m.nov;
+        const diffOct = m.dic - m.oct;
+        const card = document.createElement("div");
+        card.className = `exec-card rounded-2xl p-4 lg:p-5 flex flex-col justify-between gap-3 ${st.glow}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xl lg:text-2xl font-black text-white tracking-wide">${m.name}</span>
+            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-black border ${st.bg} ${st.text} ${st.border}">${st.label}</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-4xl lg:text-5xl font-black tracking-tight ${st.text}">${fmtPct(m.dic)}</span>
+            <span class="text-xs font-bold ${diffNov >= 0 ? "text-emerald-400" : "text-red-400"}">
+              ${diffNov >= 0 ? "▲ +" : "▼ "}${diffNov.toFixed(2)} pp vs Nov
+            </span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div class="progress-fill h-full rounded-full ${st.bar}" style="width: ${Math.min(100, Math.max(0, m.dic || 0))}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400 pt-1 border-t border-[#1E2E52]">
+            <span>Oct: <strong class="text-slate-200">${fmtPct(m.oct)}</strong> <span class="${diffOct >= 0 ? "text-emerald-400" : "text-red-400"}">(${diffOct >= 0 ? "+" : ""}${diffOct.toFixed(1)})</span></span>
+            <span>Nov: <strong class="text-blue-300">${fmtPct(m.nov)}</strong></span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderMonthlyChart() {
+      const ctx = document.getElementById("monthlyComparisonChart").getContext("2d");
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
+      monthlyChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: machinesData.map(m => m.name),
+          datasets: [
+            { label: "Octubre",   data: machinesData.map(m => m.oct), backgroundColor: "rgba(100, 116, 139, 0.75)", borderColor: "#64748B", borderWidth: 1, borderRadius: 5 },
+            { label: "Noviembre", data: machinesData.map(m => m.nov), backgroundColor: "rgba(59, 130, 246, 0.80)",  borderColor: "#3B82F6", borderWidth: 1, borderRadius: 5 },
+            { label: "Diciembre", data: machinesData.map(m => m.dic), backgroundColor: "rgba(16, 185, 129, 0.85)",  borderColor: "#10B981", borderWidth: 1, borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#091021", titleColor: "#FFFFFF", bodyColor: "#E2E8F0", borderColor: "#1E2E52", borderWidth: 1,
+              callbacks: { label: (c) => ` ${c.dataset.label}: ${Number(c.raw).toFixed(2)}%` }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#E2E8F0", font: { weight: "bold", size: 12 } }, grid: { display: false } },
+            y: { beginAtZero: true, suggestedMax: 130, ticks: { color: "#94A3B8", callback: (v) => v + "%" }, grid: { color: "rgba(148, 163, 184, 0.12)" } }
+          }
+        },
+        plugins: [metaLinePlugin]
+      });
+    }
+
+    function renderWeeklyChart() {
+      const ctx = document.getElementById("weeklyChart").getContext("2d");
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+      weeklyChartInstance = new Chart(ctx, {
+        type: weeklyChartType,
+        data: {
+          labels: ["Semana 1", "Semana 2", "Semana 3", "Semana 4", "Semana 5"],
+          datasets: machinesData.map((m, idx) => ({
+            label: m.name,
+            data: [m.sem1, m.sem2, m.sem3, m.sem4, m.sem5],
+            borderColor: MACHINE_COLORS[idx],
+            backgroundColor: MACHINE_COLORS[idx] + (weeklyChartType === "bar" ? "CC" : "33"),
+            borderWidth: 2.5, tension: 0.3, spanGaps: false, pointRadius: 5, pointHoverRadius: 7, borderRadius: 4
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#E2E8F0", font: { weight: "bold", size: 12 } } },
+            tooltip: {
+              backgroundColor: "#091021", titleColor: "#FFFFFF", bodyColor: "#E2E8F0", borderColor: "#1E2E52", borderWidth: 1,
+              callbacks: { label: (c) => ` ${c.dataset.label}: ${c.raw === null ? "Sin dato" : Number(c.raw).toFixed(2) + "%"}` }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#E2E8F0", font: { weight: "bold", size: 12 } }, grid: { display: false } },
+            y: { beginAtZero: true, suggestedMax: 150, ticks: { color: "#94A3B8", callback: (v) => v + "%" }, grid: { color: "rgba(148, 163, 184, 0.12)" } }
+          }
+        },
+        plugins: [metaLinePlugin]
+      });
+
+      const grid = document.getElementById("weeklySummaryGrid");
+      grid.innerHTML = "";
+      ["sem1", "sem2", "sem3", "sem4", "sem5"].forEach((key, idx) => {
+        const avg = averageField(key);
+        const st = getStatus(avg);
+        const card = document.createElement("div");
+        card.className = `exec-card rounded-xl p-4 text-center ${avg !== null ? st.glow : ""}`;
+        card.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Semana ${idx + 1}</div>
+          <div class="text-2xl lg:text-3xl font-black mt-1 ${st.text}">${fmtPct(avg)}</div>
+          <div class="text-[11px] font-semibold text-slate-400 mt-1">${avg === null ? "Pendiente de captura" : "Promedio Planta"}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSummaryTable() {
+      const tbody = document.getElementById("summaryTableBody");
+      const tfoot = document.getElementById("summaryTableFoot");
+      tbody.innerHTML = "";
+      const cellClass = (val, isDic = false) => `py-3 px-3 border-r border-[#1E2E52] ${isDic ? "col-diciembre" : ""} ${getStatus(val).text}`;
+
+      machinesData.forEach(m => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-800/40 transition-colors";
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-left font-black text-white border-r border-[#1E2E52]">${m.name}</td>
+          <td class="${cellClass(m.oct)}">${fmtPct(m.oct)}</td>
+          <td class="${cellClass(m.nov)}">${fmtPct(m.nov)}</td>
+          <td class="${cellClass(m.dic, true)}">${fmtPct(m.dic)}</td>
+          <td class="${cellClass(m.sem1)}">${fmtPct(m.sem1)}</td>
+          <td class="${cellClass(m.sem2)}">${fmtPct(m.sem2)}</td>
+          <td class="${cellClass(m.sem3)}">${fmtPct(m.sem3)}</td>
+          <td class="${cellClass(m.sem4)}">${fmtPct(m.sem4)}</td>
+          <td class="py-3 px-3 ${getStatus(m.sem5).text}">${fmtPct(m.sem5)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const avgs = ["oct", "nov", "dic", "sem1", "sem2", "sem3", "sem4", "sem5"].map(f => averageField(f));
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-4 text-left text-cyan-300 border-r border-[#1E2E52]">PROMEDIO PLANTA</td>
+          ${avgs.map((v, i) => `
+            <td class="py-3 px-3 ${i < 7 ? "border-r border-[#1E2E52]" : ""} ${i === 2 ? "col-diciembre" : ""} ${getStatus(v).text}">${fmtPct(v)}</td>
+          `).join("")}
+        </tr>
+      `;
+    }
+
+    function buildPills(d, borderCls) {
+      const weeks = [
+        ["S1", d.sem1],
+        ["S2", d.sem2],
+        ["S3", d.sem3],
+        ["S4", d.sem4],
+        ["S5", d.sem5]
+      ];
+      return weeks.map(([lbl, val]) => {
+        const isPending = val === null || val === undefined || isNaN(val);
+        return `
+          <div class="rounded-xl px-2 py-2.5 text-center border ${isPending ? "bg-slate-900/60 border-slate-700/60 text-slate-500" : `bg-[#091021]/90 ${borderCls} text-white`}">
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">${lbl}</div>
+            <div class="text-xs sm:text-sm font-black font-mono mt-0.5">${isPending ? "Pend." : Number(val).toFixed(2)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWasteSection() {
+      const bhs = wasteData[0];
+      const conv = wasteData[1];
+
+      // BHS
+      document.getElementById("despBhsNov").textContent  = bhs.nov;
+      document.getElementById("despBhsTend").textContent = fmtTon(bhs.tend, 2);
+      document.getElementById("despBhsAcum").textContent = fmtTon(bhs.acum, 2);
+
+      const bhsDiff = bhs.tend - bhs.nov;
+      const bhsBadge = document.getElementById("despBhsDiffBadge");
+      bhsBadge.textContent = `${bhsDiff <= 0 ? "▼" : "▲"} ${bhsDiff >= 0 ? "+" : ""}${bhsDiff.toFixed(2)} t vs Nov`;
+      bhsBadge.className = bhsDiff <= 0
+        ? "text-xs font-black px-3 py-1 rounded-full border bg-emerald-500/15 text-emerald-400 border-emerald-500/40"
+        : "text-xs font-black px-3 py-1 rounded-full border bg-red-500/15 text-red-400 border-red-500/40";
+
+      const bhsRatio = bhs.nov > 0 ? (bhs.acum / bhs.nov) * 100 : 0;
+      document.getElementById("despBhsBarPct").textContent = `${bhsRatio.toFixed(1)}%`;
+      document.getElementById("despBhsBar").style.width = `${Math.min(100, Math.max(0, bhsRatio))}%`;
+      document.getElementById("despBhsPills").innerHTML = buildPills(bhs, "border-blue-400/40");
+
+      // CONVERSIÓN
+      document.getElementById("despConvNov").textContent  = conv.nov;
+      document.getElementById("despConvTend").textContent = fmtTon(conv.tend, 2);
+      document.getElementById("despConvAcum").textContent = fmtTon(conv.acum, 2);
+
+      const convDiff = conv.tend - conv.nov;
+      const convBadge = document.getElementById("despConvDiffBadge");
+      convBadge.textContent = `${convDiff <= 0 ? "▼" : "▲"} ${convDiff >= 0 ? "+" : ""}${convDiff.toFixed(2)} t vs Nov`;
+      convBadge.className = convDiff <= 0
+        ? "text-xs font-black px-3 py-1 rounded-full border bg-emerald-500/15 text-emerald-400 border-emerald-500/40"
+        : "text-xs font-black px-3 py-1 rounded-full border bg-red-500/15 text-red-400 border-red-500/40";
+
+      const convRatio = conv.nov > 0 ? (conv.acum / conv.nov) * 100 : 0;
+      document.getElementById("despConvBarPct").textContent = `${convRatio.toFixed(1)}%`;
+      document.getElementById("despConvBar").style.width = `${Math.min(100, Math.max(0, convRatio))}%`;
+      document.getElementById("despConvPills").innerHTML = buildPills(conv, "border-emerald-400/40");
+
+      // Exact Tables
+      const buildRows = (d, accent) => `
+        <tr class="bg-[#091021]/60 font-bold"><td class="py-2.5 px-4 text-left text-white">Noviembre</td><td class="py-2.5 px-4 text-right text-white font-mono">${d.nov}</td></tr>
+        <tr class="bg-[#091021]/60 font-bold"><td class="py-2.5 px-4 text-left ${accent}">Tendencia Diciembre</td><td class="py-2.5 px-4 text-right ${accent} font-mono">${fmtTon(d.tend, 2)}</td></tr>
+        <tr class="bg-[#091021]/60 font-bold"><td class="py-2.5 px-4 text-left text-cyan-300">Acumulado Diciembre</td><td class="py-2.5 px-4 text-right text-cyan-300 font-mono">${fmtTon(d.acum, 2)}</td></tr>
+        <tr class="hover:bg-slate-800/40"><td class="py-2 px-6 text-left text-slate-300">Semana 1</td><td class="py-2 px-4 text-right text-slate-200 font-mono">${fmtTon(d.sem1, 3)}</td></tr>
+        <tr class="hover:bg-slate-800/40"><td class="py-2 px-6 text-left text-slate-300">Semana 2</td><td class="py-2 px-4 text-right text-slate-200 font-mono">${fmtTon(d.sem2, 3)}</td></tr>
+        <tr class="hover:bg-slate-800/40"><td class="py-2 px-6 text-left text-slate-300">Semana 3</td><td class="py-2 px-4 text-right text-slate-200 font-mono">${fmtTon(d.sem3, 3)}</td></tr>
+        <tr class="hover:bg-slate-800/40"><td class="py-2 px-6 text-left text-slate-300">Semana 4</td><td class="py-2 px-4 text-right text-slate-200 font-mono">${fmtTon(d.sem4, 3)}</td></tr>
+        <tr class="hover:bg-slate-800/40"><td class="py-2 px-6 text-left text-slate-400">Semana 5</td><td class="py-2 px-4 text-right text-slate-400 font-mono">${fmtTon(d.sem5, 3)}</td></tr>
+      `;
+      document.getElementById("despBhsTableBody").innerHTML  = buildRows(bhs, "text-blue-400");
+      document.getElementById("despConvTableBody").innerHTML = buildRows(conv, "text-amber-400");
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderMachineCards();
+      renderMonthlyChart();
+      renderWeeklyChart();
+      renderSummaryTable();
+      renderWasteSection();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "tab-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow"
+          : "tab-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white";
+      });
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById(`view-${tab}`).classList.remove("hidden");
+      document.getElementById("topKpisSection").classList.toggle("hidden", tab === "desperdicio");
+
+      if (tab === "comparativo" && monthlyChartInstance) monthlyChartInstance.resize();
+      if (tab === "semanas" && weeklyChartInstance) weeklyChartInstance.resize();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    document.getElementById("weeklyTypeLine").addEventListener("click", () => {
+      weeklyChartType = "line";
+      document.getElementById("weeklyTypeLine").className = "px-3 py-1 rounded text-xs font-bold bg-blue-600 text-white";
+      document.getElementById("weeklyTypeBar").className = "px-3 py-1 rounded text-xs font-bold text-slate-300 hover:text-white";
+      renderWeeklyChart();
+    });
+
+    document.getElementById("weeklyTypeBar").addEventListener("click", () => {
+      weeklyChartType = "bar";
+      document.getElementById("weeklyTypeBar").className = "px-3 py-1 rounded text-xs font-bold bg-blue-600 text-white";
+      document.getElementById("weeklyTypeLine").className = "px-3 py-1 rounded text-xs font-bold text-slate-300 hover:text-white";
+      renderWeeklyChart();
+    });
+
+    document.getElementById("autoRotateBtn").addEventListener("click", () => {
+      const dot = document.getElementById("rotateDot");
+      if (autoRotateTimer) {
+        clearInterval(autoRotateTimer);
+        autoRotateTimer = null;
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+        showToast("Auto-Rotación desactivada");
+      } else {
+        const order = ["comparativo", "semanas", "resumen", "desperdicio"];
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot";
+        showToast("Auto-Rotación activada (cada 15 seg)");
+        autoRotateTimer = setInterval(() => {
+          const next = order[(order.indexOf(currentTab) + 1) % order.length];
+          switchTab(next);
+        }, 15000);
+      }
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+
+    // EDIT MODAL
+    const modal = document.getElementById("editModal");
+    const machineFields = ["oct", "nov", "dic", "sem1", "sem2", "sem3", "sem4", "sem5"];
+    const wasteFields   = ["nov", "tend", "acum", "sem1", "sem2", "sem3", "sem4", "sem5"];
+
+    function openEditModal() {
+      const tbM = document.getElementById("editTableBody");
+      tbM.innerHTML = "";
+      machinesData.forEach((m, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 pr-3 text-left font-black text-white">${m.name}</td>
+          ${machineFields.map(f => `
+            <td class="py-2 px-1">
+              <input type="number" step="0.01" data-group="m" data-idx="${idx}" data-field="${f}"
+                value="${m[f] === null ? "" : m[f]}" placeholder="—"
+                class="w-20 px-2 py-1.5 rounded-lg bg-[#091021] border ${f === "dic" ? "border-emerald-500/50 text-emerald-300" : f === "sem5" ? "border-amber-500/40 text-amber-200" : "border-[#1E2E52] text-white"} text-center text-sm font-semibold focus:border-cyan-400 outline-none" />
+            </td>
+          `).join("")}
+        `;
+        tbM.appendChild(tr);
+      });
+
+      const tbW = document.getElementById("editWasteTableBody");
+      tbW.innerHTML = "";
+      wasteData.forEach((w, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 pr-3 text-left font-black text-white">${w.area}</td>
+          ${wasteFields.map(f => `
+            <td class="py-2 px-1">
+              <input type="number" step="0.001" data-group="w" data-idx="${idx}" data-field="${f}"
+                value="${w[f] === null ? "" : w[f]}" placeholder="—"
+                class="w-20 px-2 py-1.5 rounded-lg bg-[#091021] border ${f === "tend" ? "border-blue-500/50 text-blue-300" : f === "acum" ? "border-emerald-500/50 text-emerald-300" : f === "sem5" ? "border-amber-500/40 text-amber-200" : "border-[#1E2E52] text-white"} text-center text-sm font-semibold focus:border-cyan-400 outline-none" />
+            </td>
+          `).join("")}
+        `;
+        tbW.appendChild(tr);
+      });
+
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("editDataBtn").addEventListener("click", openEditModal);
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.add("hidden"));
+    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.add("hidden"));
+
+    document.getElementById("saveModalBtn").addEventListener("click", () => {
+      document.querySelectorAll("#editModal input").forEach(inp => {
+        const g = inp.dataset.group;
+        const idx = Number(inp.dataset.idx);
+        const f = inp.dataset.field;
+        const v = inp.value.trim();
+        if (g === "m") machinesData[idx][f] = v === "" ? null : Number(v);
+        else wasteData[idx][f] = v === "" ? null : Number(v);
+      });
+      saveAll();
+      modal.classList.add("hidden");
+      renderAll();
+      showToast("Datos guardados y actualizados en pantalla");
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      machinesData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      wasteData    = JSON.parse(JSON.stringify(DEFAULT_WASTE));
+      saveAll();
+      modal.classList.add("hidden");
+      renderAll();
+      showToast("Datos restaurados a los valores originales");
+    });
+
+    window.addEventListener("load", renderAll);
+  </script>
+</body>
+</html>
